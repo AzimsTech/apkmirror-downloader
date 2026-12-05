@@ -33,6 +33,12 @@ apkmd.download(
 // OR
 
 APKMirrorDownloader.download({ org: "google-inc", repo: "youtube" });
+
+// Resolve the variant page URL without downloading
+const variantUrl = await APKMirrorDownloader.getVariantUrl(
+  { org: "google-inc", repo: "youtube" },
+  { version: "21.35.448" }
+);
 ```
 
 🟠 **APKMDOptions Interface**
@@ -89,3 +95,12 @@ apkmd apps.json
   ]
 }
 ```
+
+To resolve the variant page URL without downloading:
+
+```bash
+apkmd url google-inc youtube --version 21.35.448 --arch universal --fallbackarch arm64-v8a
+```
+
+The URL is printed on stdout; logs and the banner go to stderr, so the command
+can be used directly in scripts.

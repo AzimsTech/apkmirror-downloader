@@ -12,7 +12,7 @@ import {
 } from "./index";
 import { readJsonFile } from "./utils/filesystem";
 
-console.log("\n", `*** APKMD (APKMirror Downloader) v${version} ***`, "\n");
+console.error("\n", `*** APKMD (APKMirror Downloader) v${version} ***`, "\n");
 
 yargs(process.argv.slice(2))
   .command(
@@ -153,6 +153,72 @@ yargs(process.argv.slice(2))
           console.error(err);
         },
       );
+    },
+  )
+  .command(
+    `url <org> <repo>`,
+    `resolve the variant page URL without downloading`,
+    yargs => {
+      return yargs
+        .positional("org", {
+          type: "string",
+          describe: "Org name",
+        })
+        .positional("repo", {
+          type: "string",
+          describe: "Repo name",
+        })
+        .option("version", {
+          type: "string",
+          describe: "Version",
+          alias: "v",
+        })
+        .option("arch", {
+          type: "string",
+          describe: "Architecture",
+          alias: "a",
+        })
+        .option("fallbackarch", {
+          type: "string",
+          describe: "Fallback Architecture",
+        })
+        .option("dpi", {
+          type: "string",
+          describe: "DPI",
+          alias: "d",
+        })
+        .option("type", {
+          type: "string",
+          describe: "Type",
+          alias: "t",
+          choices: ["apk", "bundle"],
+        })
+        .option("minandroidversion", {
+          type: "string",
+          describe: "Minimum Android version",
+          alias: "m",
+        });
+    },
+    async argv => {
+      const app = {
+        org: argv.org!,
+        repo: argv.repo!,
+      };
+      const options = {
+        version: argv.version,
+        arch: argv.arch,
+        fallbackArch: argv.fallbackarch,
+        dpi: argv.dpi,
+        type: argv.type as AppOptions["type"],
+        minAndroidVersion: argv.minandroidversion,
+      };
+
+      try {
+        console.log(await APKMirrorDownloader.getVariantUrl(app, options));
+      } catch (err) {
+        console.error(err instanceof Error ? err.message : err);
+        process.exitCode = 1;
+      }
     },
   )
   .version(false)
