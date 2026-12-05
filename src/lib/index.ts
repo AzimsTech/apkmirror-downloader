@@ -183,12 +183,12 @@ export class APKMirrorDownloader {
 
     if (!o.overwrite && existsSync(dest)) {
       rmSync(partialDest, { force: true });
-      return { dest, skipped: true as const };
+      return { dest, skipped: true as const, url: resolved.url };
     }
 
     rmSync(dest, { force: true });
     renameSync(partialDest, dest);
-    return { dest, skipped: false as const };
+    return { dest, skipped: false as const, url: resolved.url };
   }
 
   static async getVariantUrl(

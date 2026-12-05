@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { existsSync } from "fs";
+import { writeFile } from "fs/promises";
 
 import yargs from "yargs";
 
@@ -19,11 +20,16 @@ yargs(process.argv.slice(2))
     `$0 [filepath]`,
     `download multiple apps using json file`,
     yargs => {
-      return yargs.positional("filepath", {
-        type: "string",
-        describe: "JSON file path",
-        default: "./apps.json",
-      });
+      return yargs
+        .positional("filepath", {
+          type: "string",
+          describe: "JSON file path",
+          default: "./apps.json",
+        })
+        .option("url-file", {
+          type: "string",
+          describe: "Write resolved variant URLs to a JSON file",
+        });
     },
     async args => {
       if (!existsSync(args.filepath)) {
@@ -40,13 +46,15 @@ yargs(process.argv.slice(2))
       });
 
       const apkmd = new APKMirrorDownloader(config.options);
+      const resolvedUrls: Record<string, string> = {};
 
       for (const appWithOptions of config.apps) {
         const { org, repo, ...options } = appWithOptions;
         await apkmd
           .download({ org, repo }, options)
           .then(
-            ({ dest, skipped }) => {
+            ({ dest, skipped, url }) => {
+              resolvedUrls[`${org}/${repo}`] = url;
               if (skipped) {
                 console.log(`Skipped ${org}/${repo}`);
                 console.log(`Already exists at ${dest}`);
@@ -62,6 +70,11 @@ yargs(process.argv.slice(2))
           .finally(() => {
             console.log();
           });
+      }
+
+      if (args.urlFile) {
+        await writeFile(args.urlFile, JSON.stringify(resolvedUrls, null, 2));
+        console.log(`Wrote resolved URLs to ${args.urlFile}`);
       }
     },
   )

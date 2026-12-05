@@ -32,7 +32,12 @@ apkmd.download(
 
 // OR
 
-APKMirrorDownloader.download({ org: "google-inc", repo: "youtube" });
+const { dest, skipped, url } = await APKMirrorDownloader.download({
+  org: "google-inc",
+  repo: "youtube",
+});
+// `url` is the resolved variant page URL, e.g.
+// https://www.apkmirror.com/apk/google-inc/youtube/...-android-apk-download/
 
 // Resolve the variant page URL without downloading
 const variantUrl = await APKMirrorDownloader.getVariantUrl(
@@ -104,3 +109,17 @@ apkmd url google-inc youtube --version 21.35.448 --arch universal --fallbackarch
 
 The URL is printed on stdout; logs and the banner go to stderr, so the command
 can be used directly in scripts.
+
+To write the resolved URLs while downloading (avoids resolving them again):
+
+```bash
+apkmd apps.json --url-file urls.json
+```
+
+`urls.json` maps `org/repo` to the variant page URL:
+
+```json
+{
+  "google-inc/youtube": "https://www.apkmirror.com/apk/google-inc/youtube/youtube-21-35-448-release/youtube-21-35-448-android-apk-download/"
+}
+```
